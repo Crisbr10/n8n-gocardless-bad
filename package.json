@@ -1,0 +1,44 @@
+{
+  "name": "n8n-nodes-gocardless-bad",
+  "version": "0.1.0",
+  "description": "GoCardless Bank Account Data API nodes for n8n",
+  "license": "MIT",
+  "author": "Tu Nombre",
+  "keywords": [
+    "n8n-community-node",
+    "n8n",
+    "gocardless",
+    "open-banking",
+    "bankaccountdata"
+  ],
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p .",
+    "watch": "tsc -p . -w",
+    "prepack": "npm run build",
+    "lint": "eslint . --ext .ts"
+  },
+  "n8n": {
+    "credentials": [
+      "dist/credentials/GoCardlessBADApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/GoCardlessBAD/GoCardlessBAD.node.js"
+    ]
+  },
+  "files": [
+    "dist/**",
+    "README.md",
+    "LICENSE"
+  ],
+  "devDependencies": {
+    "@types/node": "^24.3.0",
+    "@typescript-eslint/eslint-plugin": "^8.41.0",
+    "@typescript-eslint/parser": "^8.41.0",
+    "eslint": "^9.34.0",
+    "n8n-core": "^1.14.1",
+    "n8n-workflow": "^1.82.0",
+    "typescript": "^5.9.2"
+  }
+}
