@@ -14,7 +14,8 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
-    "build": "tsc -p .",
+    "build": "tsc -p . && npm run copy-assets",
+    "copy-assets": "cpy \"nodes/GoCardlessBAD/icons/**/*\" dist/nodes/GoCardlessBAD/icons/",
     "watch": "tsc -p . -w",
     "prepack": "npm run build",
     "lint": "eslint . --ext .ts"
@@ -29,6 +30,7 @@
   },
   "files": [
     "dist/**",
+    "nodes/GoCardlessBAD/icons/**",
     "README.md",
     "LICENSE"
   ],
@@ -36,6 +38,7 @@
     "@types/node": "^24.3.0",
     "@typescript-eslint/eslint-plugin": "^8.41.0",
     "@typescript-eslint/parser": "^8.41.0",
+    "cpy-cli": "^6.0.0",
     "eslint": "^9.34.0",
     "n8n-core": "^1.14.1",
     "n8n-workflow": "^1.82.0",
