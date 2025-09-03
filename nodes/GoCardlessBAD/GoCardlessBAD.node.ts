@@ -6,18 +6,66 @@ import type {
   INodeTypeDescription,
 } from 'n8n-workflow';
 
-// Institutions
-import { institutionsList, listDescription } from './actions/institutions/list.operation';
+// ---------- Institutions ----------
+import {
+  institutionsList,
+  listDescription,
+} from './actions/institutions/list.operation';
 
-// Agreements
-import { agreementsCreate, agreementsCreateDescription } from './actions/agreements/create.operation';
-import { agreementsList, agreementsListDescription } from './actions/agreements/list.operation';
-import { agreementsGet, agreementsGetDescription } from './actions/agreements/get.operation';
-import { agreementsDelete, agreementsDeleteDescription } from './actions/agreements/delete.operation';
-import { agreementsAccept, agreementsAcceptDescription } from './actions/agreements/accept.operation';
-import { agreementsReconfirmGet, agreementsReconfirmGetDescription } from './actions/agreements/reconfirm.get.operation';
-import { agreementsReconfirmPost, agreementsReconfirmPostDescription } from './actions/agreements/reconfirm.post.operation';
+// ---------- Agreements ----------
+import {
+  agreementsCreate,
+  agreementsCreateDescription,
+} from './actions/agreements/create.operation';
+import {
+  agreementsList,
+  agreementsListDescription,
+} from './actions/agreements/list.operation';
+import {
+  agreementsGet,
+  agreementsGetDescription,
+} from './actions/agreements/get.operation';
+import {
+  agreementsDelete,
+  agreementsDeleteDescription,
+} from './actions/agreements/delete.operation';
+import {
+  agreementsAccept,
+  agreementsAcceptDescription,
+} from './actions/agreements/accept.operation';
+import {
+  agreementsReconfirmGet,
+  agreementsReconfirmGetDescription,
+} from './actions/agreements/reconfirm.get.operation';
+import {
+  agreementsReconfirmPost,
+  agreementsReconfirmPostDescription,
+} from './actions/agreements/reconfirm.post.operation';
 
+// ---------- Requisitions ----------
+import {
+  requisitionsList,
+  requisitionsListDescription,
+} from './actions/requisitions/list.operation';
+import {
+  requisitionsCreate,
+  requisitionsCreateDescription,
+} from './actions/requisitions/create.operation';
+import {
+  requisitionsGet,
+  requisitionsGetDescription,
+} from './actions/requisitions/get.operation';
+import {
+  requisitionsDelete,
+  requisitionsDeleteDescription,
+} from './actions/requisitions/delete.operation';
+
+/**
+ * GoCardless BAD – n8n Node
+ * Agrupa la funcionalidad de la Bank Account Data API en recursos/operaciones.
+ * - Autenticación: gestionada en helpers.ts (token automático).
+ * - Organización: Resources → Operations (patrón oficial n8n).
+ */
 export class GoCardlessBAD implements INodeType {
   description: INodeTypeDescription = {
     displayName: 'GoCardless BAD',
@@ -31,7 +79,7 @@ export class GoCardlessBAD implements INodeType {
     outputs: ['main'],
     credentials: [{ name: 'goCardlessBADApi', required: true }],
     properties: [
-      // -------- Resource selector --------
+      // ---------- Resource selector ----------
       {
         displayName: 'Resource',
         name: 'resource',
@@ -39,17 +87,20 @@ export class GoCardlessBAD implements INodeType {
         options: [
           { name: 'Institutions', value: 'institutions' },
           { name: 'Agreements', value: 'agreements' },
+          { name: 'Requisitions', value: 'requisitions' },
         ],
         default: 'institutions',
       },
 
-      // ===== Institutions =====
+      // ========== Institutions ==========
       {
         displayName: 'Operation',
         name: 'operation',
         type: 'options',
         displayOptions: { show: { resource: ['institutions'] } },
-        options: [{ name: 'List', value: 'list', description: 'List institutions by country' }],
+        options: [
+          { name: 'List', value: 'list', description: 'List institutions by country' },
+        ],
         default: 'list',
       },
       ...listDescription.map((p) => ({
@@ -57,7 +108,7 @@ export class GoCardlessBAD implements INodeType {
         displayOptions: { show: { resource: ['institutions'], operation: ['list'] } },
       })),
 
-      // ===== Agreements =====
+      // ========== Agreements ==========
       {
         displayName: 'Operation',
         name: 'operation',
@@ -74,8 +125,7 @@ export class GoCardlessBAD implements INodeType {
         ],
         default: 'list',
       },
-
-      // Params for each Agreements operation
+      // Parámetros por operación (agreements)
       ...agreementsListDescription.map((p) => ({
         ...p,
         displayOptions: { show: { resource: ['agreements'], operation: ['list'] } },
@@ -104,6 +154,38 @@ export class GoCardlessBAD implements INodeType {
         ...p,
         displayOptions: { show: { resource: ['agreements'], operation: ['reconfirmPost'] } },
       })),
+
+      // ========== Requisitions ==========
+      {
+        displayName: 'Operation',
+        name: 'operation',
+        type: 'options',
+        displayOptions: { show: { resource: ['requisitions'] } },
+        options: [
+          { name: 'List', value: 'list' },
+          { name: 'Create', value: 'create' },
+          { name: 'Get', value: 'get' },
+          { name: 'Delete', value: 'delete' },
+        ],
+        default: 'create',
+      },
+      // Parámetros por operación (requisitions)
+      ...requisitionsListDescription.map((p) => ({
+        ...p,
+        displayOptions: { show: { resource: ['requisitions'], operation: ['list'] } },
+      })),
+      ...requisitionsCreateDescription.map((p) => ({
+        ...p,
+        displayOptions: { show: { resource: ['requisitions'], operation: ['create'] } },
+      })),
+      ...requisitionsGetDescription.map((p) => ({
+        ...p,
+        displayOptions: { show: { resource: ['requisitions'], operation: ['get'] } },
+      })),
+      ...requisitionsDeleteDescription.map((p) => ({
+        ...p,
+        displayOptions: { show: { resource: ['requisitions'], operation: ['delete'] } },
+      })),
     ],
   };
 
@@ -111,15 +193,15 @@ export class GoCardlessBAD implements INodeType {
     const resource = this.getNodeParameter('resource', 0) as string;
     const operation = this.getNodeParameter('operation', 0) as string;
 
-    // Helper para aceptar tanto arrays de objetos planos como INodeExecutionData[]
+    // Normaliza la salida para que siempre sea INodeExecutionData[][]
     const wrap = (data: any[]): INodeExecutionData[] => {
-      if (data.length && typeof data[0] === 'object' && 'json' in data[0]) {
+      if (Array.isArray(data) && data.length && typeof data[0] === 'object' && 'json' in data[0]) {
         return data as unknown as INodeExecutionData[];
       }
-      return data.map((d) => ({ json: d }));
+      return (data ?? []).map((d) => ({ json: d }));
     };
 
-    // Institutions
+    // ---------- Institutions ----------
     if (resource === 'institutions') {
       if (operation === 'list') {
         const res = await institutionsList.call(this);
@@ -127,7 +209,7 @@ export class GoCardlessBAD implements INodeType {
       }
     }
 
-    // Agreements
+    // ---------- Agreements ----------
     if (resource === 'agreements') {
       if (operation === 'list') {
         const res = await agreementsList.call(this);
@@ -159,7 +241,27 @@ export class GoCardlessBAD implements INodeType {
       }
     }
 
-    // Si no hubo match (no debería ocurrir)
+    // ---------- Requisitions ----------
+    if (resource === 'requisitions') {
+      if (operation === 'list') {
+        const res = await requisitionsList.call(this);
+        return [wrap(res as any[])];
+      }
+      if (operation === 'create') {
+        const res = await requisitionsCreate.call(this);
+        return [wrap(res as any[])];
+      }
+      if (operation === 'get') {
+        const res = await requisitionsGet.call(this);
+        return [wrap(res as any[])];
+      }
+      if (operation === 'delete') {
+        const res = await requisitionsDelete.call(this);
+        return [wrap(res as any[])];
+      }
+    }
+
+    // Fallback (no debería ejecutarse si las combinaciones están cubiertas)
     return [[]];
   }
 }

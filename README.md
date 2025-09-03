@@ -18,7 +18,8 @@ Estos nodos permiten trabajar con **Institutions, Agreements, Requisitions, Acco
 - 📚 Operaciones soportadas:
   - **Institutions** → Listar instituciones disponibles
   - **Agreements** → Crear, listar, obtener, eliminar, aceptar, reconfirmar
-  - *(Próximamente: Requisitions, Accounts, Transactions)*  
+  - **Requisitions** → Crear, listar, obtener, eliminar
+  - *(Próximamente: Accounts, Transactions)*  
 - 🎨 Icono personalizado para los nodos
 
 ---
@@ -33,7 +34,8 @@ n8n-nodes-gocardless-bad/
 │       ├── actions/
 │       │   ├── institutions/           # Institutions → list
 │       │   ├── agreements/             # Agreements → create, list, get, ...
-│       │   └── ... (requisitions, accounts, transactions)
+│       │   ├── requisitions/           # Requisitions → create, list, get, delete
+│       │   └── ... (accounts, transactions)
 │       ├── methods/
 │       │   └── helpers.ts              # apiRequest con gestión de tokens
 │       └── icons/
@@ -78,12 +80,12 @@ docker restart n8n
    - `Secret ID`  
    - `Secret Key`  
 3. Usa el nodo **GoCardless BAD** en tus flujos:  
-   - Resource → `Institutions` / `Agreements`  
+   - Resource → `Institutions` / `Agreements` / `Requisitions`  
    - Operation → elige la operación (`list`, `create`, `get`, …).  
 
 ---
 
-## 🧩 Ejemplo rápido
+## 🧩 Ejemplos rápidos
 
 ### Listar instituciones en España
 
@@ -93,6 +95,16 @@ docker restart n8n
    - **Operation:** `List`
    - **Country:** `ES`
 3. Ejecuta → verás el listado de bancos disponibles.
+
+### Crear una requisición
+
+1. Añade un nodo **GoCardless BAD**.  
+2. Selecciona:
+   - **Resource:** `Requisitions`
+   - **Operation:** `Create`
+   - **Institution ID:** `<id>` (obtenido del nodo Institutions)
+   - **Redirect URL:** `https://tuapp.com/callback`
+3. Ejecuta → obtendrás un `link` para enviar al usuario al banco.
 
 ---
 
@@ -120,7 +132,7 @@ npm run lint
 
 - [x] Institutions → List  
 - [x] Agreements → Create, List, Get, Delete, Accept, Reconfirm  
-- [ ] Requisitions → Create, Get, Delete  
+- [x] Requisitions → Create, List, Get, Delete  
 - [ ] Accounts → List, Get  
 - [ ] Transactions → List  
 
