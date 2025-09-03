@@ -50,27 +50,15 @@ n8n-nodes-gocardless-bad/
 
 ## 🚀 Instalación
 
-### 1. Clonar en tu instancia de n8n
+### Desde npm (recomendado)
+
 En tu servidor (ej. Hetzner, Docker host):
 
 ```bash
-cd /opt/n8n/custom-nodes
-git clone https://github.com/<tu-usuario>/n8n-nodes-gocardless-bad.git
-cd n8n-nodes-gocardless-bad
-```
-
-### 2. Instalar dependencias y compilar
-```bash
-npm ci
-npm run build
-```
-
-### 3. Ajustar permisos y reiniciar n8n
-```bash
-chown -R 1000:1000 /opt/n8n/custom-nodes/n8n-nodes-gocardless-bad
+cd /home/node/.n8n/custom
+npm install n8n-nodes-gocardless-bad
 docker restart n8n
 ```
-
 ---
 
 ## 🔧 Configuración en n8n
