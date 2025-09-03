@@ -60,6 +60,24 @@ import {
   requisitionsDeleteDescription,
 } from './actions/requisitions/delete.operation';
 
+// ---------- Accounts ----------
+import {
+  accountsGet,
+  accountsGetDescription,
+} from './actions/accounts/get.operation';
+import {
+  accountsBalances,
+  accountsBalancesDescription,
+} from './actions/accounts/balances.operation';
+import {
+  accountsDetails,
+  accountsDetailsDescription,
+} from './actions/accounts/details.operation';
+import {
+  accountsTransactions,
+  accountsTransactionsDescription,
+} from './actions/accounts/transactions.operation';
+
 /**
  * GoCardless BAD – n8n Node
  * Agrupa la funcionalidad de la Bank Account Data API en recursos/operaciones.
@@ -88,6 +106,7 @@ export class GoCardlessBAD implements INodeType {
           { name: 'Institutions', value: 'institutions' },
           { name: 'Agreements', value: 'agreements' },
           { name: 'Requisitions', value: 'requisitions' },
+          { name: 'Accounts', value: 'accounts' },
         ],
         default: 'institutions',
       },
@@ -186,6 +205,37 @@ export class GoCardlessBAD implements INodeType {
         ...p,
         displayOptions: { show: { resource: ['requisitions'], operation: ['delete'] } },
       })),
+
+      // ========== Accounts ==========
+      {
+        displayName: 'Operation',
+        name: 'operation',
+        type: 'options',
+        displayOptions: { show: { resource: ['accounts'] } },
+        options: [
+          { name: 'Get', value: 'get' },
+          { name: 'Balances', value: 'balances' },
+          { name: 'Details', value: 'details' },
+          { name: 'Transactions', value: 'transactions' },
+        ],
+        default: 'get',
+      },
+      ...accountsGetDescription.map((p) => ({
+        ...p,
+        displayOptions: { show: { resource: ['accounts'], operation: ['get'] } },
+      })),
+      ...accountsBalancesDescription.map((p) => ({
+        ...p,
+        displayOptions: { show: { resource: ['accounts'], operation: ['balances'] } },
+      })),
+      ...accountsDetailsDescription.map((p) => ({
+        ...p,
+        displayOptions: { show: { resource: ['accounts'], operation: ['details'] } },
+      })),
+      ...accountsTransactionsDescription.map((p) => ({
+        ...p,
+        displayOptions: { show: { resource: ['accounts'], operation: ['transactions'] } },
+      })),
     ],
   };
 
@@ -257,6 +307,26 @@ export class GoCardlessBAD implements INodeType {
       }
       if (operation === 'delete') {
         const res = await requisitionsDelete.call(this);
+        return [wrap(res as any[])];
+      }
+    }
+
+    // ---------- Accounts ----------
+    if (resource === 'accounts') {
+      if (operation === 'get') {
+        const res = await accountsGet.call(this);
+        return [wrap(res as any[])];
+      }
+      if (operation === 'balances') {
+        const res = await accountsBalances.call(this);
+        return [wrap(res as any[])];
+      }
+      if (operation === 'details') {
+        const res = await accountsDetails.call(this);
+        return [wrap(res as any[])];
+      }
+      if (operation === 'transactions') {
+        const res = await accountsTransactions.call(this);
         return [wrap(res as any[])];
       }
     }
